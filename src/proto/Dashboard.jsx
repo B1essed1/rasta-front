@@ -255,8 +255,9 @@ function Dashboard({ store, chatStore, lang, setLang, onVisit, onVisitBio, onLog
           {tab==="home" && <HomeView store={store} shop={shopFull} t={t} lang={lang} setTab={setTab}
             onAdd={()=>setModal({})} onVisit={onVisit} onVisitBio={onVisitBio} onScan={()=>setPos(true)}/>}
           {tab==="products" && <ProductsView store={store} shop={shopFull} t={t} lang={lang}
-            onAdd={()=>setModal({})} onEdit={p=>setModal({edit:p})}/>}
-          {tab==="inventory" && <InventoryView store={store} shop={shopFull} t={t} lang={lang} onScan={()=>setPos(true)}/>}
+            onAdd={(x)=>setModal(x && x.barcode? { barcode:x.barcode } : {})} onEdit={p=>setModal({edit:p})}/>}
+          {tab==="inventory" && <InventoryView store={store} shop={shopFull} t={t} lang={lang} onScan={()=>setPos(true)}
+            onAddProduct={(code)=>setModal(code? { barcode:code } : {})}/>}
           {tab==="requests" && <RequestsView key={reqFocus||"rq"} store={store} shop={shopFull} t={t} lang={lang} focusCode={reqFocus}/>}
           {tab==="orders" && <OrdersView store={store} shop={shopFull} t={t} lang={lang} focusId={ordersFocus} onOpenChat={()=>setTab("chats")}/>}
           {tab==="chats" && <SellerChats orderStore={chatStore} shop={shopFull} t={t} lang={lang}/>}
@@ -269,8 +270,8 @@ function Dashboard({ store, chatStore, lang, setLang, onVisit, onVisitBio, onLog
       </div>
 
       {till && <SwitchSeller store={store} shop={shopFull} t={t} onClose={()=>setTill(false)} onLogout={onLogout}/>}
-      {modal && <ProductModal store={store} shop={shopFull} init={modal.edit} t={t} lang={lang} onClose={()=>setModal(null)}/>}
-      {pos && <ScanSell store={store} shop={shopFull} t={t} lang={lang} onClose={()=>setPos(false)} onAddProduct={()=>{ setPos(false); setModal({}); }}/>}
+      {modal && <ProductModal store={store} shop={shopFull} init={modal.edit} initBarcode={modal.barcode} t={t} lang={lang} onClose={()=>setModal(null)}/>}
+      {pos && <ScanSell store={store} shop={shopFull} t={t} lang={lang} onClose={()=>setPos(false)} onAddProduct={(code)=>{ setPos(false); setModal(typeof code==="string" && code? { barcode:code } : {}); }}/>}
     </div>
   );
 }

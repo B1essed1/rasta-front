@@ -348,7 +348,8 @@ function HxReports({ store, shop, t, lang, since, period, idx }){
 
   const per = (rep && rep.per) || {};
   const rev = Object.values(per).reduce((n,r)=>n+r.rev,0);
-  const profit = Object.values(per).reduce((n,r)=>n+(r.rev-r.cost),0);
+  // same rule as Sales: profit only on items with a known buying price
+  const profit = Object.values(per).reduce((n,r)=>n+((r.crev||0)-r.cost),0);
   const lostVal = Object.values(per).reduce((n,r)=>n+r.lostVal,0);
 
   const stockOf = (p)=> p.variants.reduce((n,v)=>n+Math.max(0,v.qty),0);

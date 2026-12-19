@@ -1,7 +1,4 @@
-import { lazy, Suspense } from 'react';
 import { go, back, subscribe, currentRoute, useRoute, legacyPath } from '../route.js';
-// prototype-only page navigator + screenshot tour: development only (parity harness), not in production builds
-const DevTour = import.meta.env.DEV ? lazy(() => import('./DevTour.jsx')) : null;
 
 // ===== App shell =====
 function StoreView({ store, shopId, lang, setLang, onExplore, onDash, chatStore }){
@@ -411,13 +408,10 @@ function App(){
       {reqSent && <RequestSentSheet req={reqSent.req} shop={store.shopMeta(reqSent.shopId)} t={I18N[lang]} lang={lang} onClose={()=>setReqSent(null)}
         onSent={()=>{ chatStore.clearBasket(reqSent.shopId); delete pendingReq.current[reqSent.shopId]; }}/>}
       {/* the seller's Telegram message is now sent by the real bot (BotService), not simulated here */}
-      {DevTour && <Suspense fallback={null}><DevTour view={view} setView={setView} store={store}/></Suspense>}
       <ToastHost/>
     </div>
   );
 }
-
-// PageNav, Switcher and the screenshot tour moved to DevTour.jsx (development only).
 
 // the basket's products are loaded when it opens (they may come from pages never opened on this device)
 function BasketLoad({ store, chatStore }){

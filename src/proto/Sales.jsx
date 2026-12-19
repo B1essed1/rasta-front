@@ -45,10 +45,56 @@ addI18N({
   sl_more_n:    ["+{n} more", "+ещё {n}", "+{n} ta boshqa"],
   sl_search:    ["Receipt no., product or barcode", "№ чека, товар или штрихкод", "Chek raqami, mahsulot yoki shtrix-kod"],
   sl_none:      ["No sales for these filters", "Нет продаж по этим фильтрам", "Bu filtrlar bo‘yicha sotuv yo‘q"],
+  sl_items_n:   ["{n} different products", "{n} разных товара", "{n} xil mahsulot"],
+  sl_vs:        ["vs previous {n} days", "к предыдущим {n} дн.", "oldingi {n} kunga nisbatan"],
+  sl_pf_cov:    ["counted on {a} of {b} items (others have no buying price)", "по {a} из {b} шт. (у остальных нет закупочной цены)", "{b} donadan {a} tasi bo‘yicha (qolganida xarid narxi yo‘q)"],
+  sl_loss_nc:   ["{n} without a buying price (not counted)", "{n} без закупочной цены (не учтены)", "{n} tasi xarid narxisiz (hisoblanmadi)"],
   sl_c_line:    ["Qty × price", "Кол-во × цена", "Soni × narxi"],
 });
 // Sales: same table look as Stock / History — ID first, then what you need at a glance
 const SL_COLS = "84px minmax(250px,2fr) 70px 120px 110px 110px 170px 150px 150px 36px";
+const SL_INLINE = false;   // sale details open in a side panel (receipt view), not inside the table
+addI18N({
+  sl_d_sale:   ["Sale #{n}", "Продажа #{n}", "Sotuv #{n}"],
+  sl_d_items:  ["Items", "Товары", "Mahsulotlar"],
+  sl_d_total:  ["Total", "Итого", "Jami"],
+  sl_d_cost:   ["Cost", "Себестоимость", "Tannarx"],
+  sl_d_ret:    ["Returned", "Возвращено", "Qaytarilgan"],
+  sl_d_share:  ["Send receipt", "Отправить чек", "Chekni yuborish"],
+  sl_d_copy:   ["Copy receipt", "Копировать чек", "Chekni nusxalash"],
+  sl_d_copied: ["Receipt copied", "Чек скопирован", "Chek nusxalandi"],
+  sl_d_prev:   ["Newer sale", "Более новая", "Yangiroq sotuv"],
+  sl_d_next:   ["Older sale", "Более старая", "Eskiroq sotuv"],
+  sl_d_pcs:    ["{n} pcs", "{n} шт.", "{n} dona"],
+});
+const SL_DRAWER_CSS = `
+.sld-scrim{position:fixed;inset:0;z-index:70;background:rgba(20,15,10,.32);animation:sldFade .2s}
+.sld{position:fixed;z-index:71;top:0;right:0;bottom:0;width:min(440px,100vw);display:flex;flex-direction:column;background:var(--surface,#fff);color:var(--ink);box-shadow:-24px 0 60px rgba(20,15,10,.18);animation:sldIn .28s cubic-bezier(.2,.7,.2,1)}
+@keyframes sldIn{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes sldFade{from{opacity:0}}
+.sld-h{display:flex;align-items:flex-start;gap:10px;padding:18px 20px 14px;border-bottom:1px solid var(--line-2)}
+.sld-h h3{margin:0;font:800 22px/1.1 'Space Mono',monospace;letter-spacing:.02em}
+.sld-h small{display:block;color:var(--soft);font-size:13px;margin-top:4px}
+.sld-nav{margin-left:auto;display:flex;gap:4px}
+.sld-b{flex:1;overflow-y:auto;padding:14px 20px 20px}
+.sld-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+.sld-meta div{padding:10px 12px;border-radius:12px;background:var(--paper,#f6f2ec)}
+.sld-meta small{display:block;font-size:11.5px;color:var(--soft);margin-bottom:3px}
+.sld-meta b{font-size:14px}
+.sld-sec{font-size:12px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin:4px 0 6px}
+.sld-line{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.sld-line.off{opacity:.5}
+.sld-line .stk-photo{width:44px;height:44px}
+.sld-line em{font-style:normal;color:var(--soft);font-size:12.5px;display:block;margin-top:2px}
+.sld-line .amt{text-align:right;white-space:nowrap}
+.sld-line .amt b{display:block}
+.sld-tot{margin-top:12px;padding-top:12px;border-top:2px solid var(--ink)}
+.sld-tot div{display:flex;justify-content:space-between;padding:3px 0;font-size:14px}
+.sld-tot .big{font-size:20px;font-weight:800;padding-top:6px}
+.sld-f{display:flex;gap:8px;padding:12px 20px;border-top:1px solid var(--line-2)}
+.sld-f>*{flex:1;justify-content:center}
+@media (max-width:640px){.sld{top:auto;height:92vh;width:100vw;border-radius:20px 20px 0 0;animation-name:sldUp}@keyframes sldUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}}
+`;
 const SL_LINE_COLS = "minmax(260px,2fr) 140px 120px 110px 160px";
 const SL_PAY = [["#e2f3ea","#1f7a4d"],["#e6edf8","#2f5ea8"],["#eee8f8","#5b3d99"],["#fdf0d9","#8a5a14"],["#f1efe9","#5c564c"]];
 const SL_ST = { done:["#e2f3ea","#1f7a4d"], part:["#fdf0d9","#8a5a14"], ret:["#fde7e2","#b83f28"] };
@@ -98,22 +144,98 @@ function SalesView({ store, shop, t, lang, onOpenOrders, viewer }){
   const lineVar = (l)=>{ const x = idx[l.variantId];
     return (x && variantLabel(x.p.catId, x.v.options||{}, lang)) || (l.label && l.label!=="default"? l.label : "") || (x? catLabel(x.p.catId, lang) : ""); };
   const lineName = (l)=>{ const x = idx[l.variantId]; return x? textFB(x.p.name, lang) : l.name; };
+  // the same length of time just before — for "▲ 12%" comparisons (not for "all time")
+  const spanDays = from? Math.max(1, Math.round((Math.min(Date.now(), until) - since)/DAY)) : 0;
   // the period's sales (seller, search) in pages; the totals below are the whole period's, from the server
   const query = (page, size)=> store.dashGet(shop.id, "/sales/page?"+dashQS({ from:since, to:until, seller: mine? vw.id : (who==="all"? "" : who),
-    q, lang, tz:new Date().getTimezoneOffset(), page, size }));
+    q, lang, tz:new Date().getTimezoneOffset(), pfrom: from? since - spanDays*DAY : "", page, size }));
   const pages = useDashPages(query, JSON.stringify([since, until, who, q, lang, mine && vw.id]), store.histRev(shop.id));
   const list = pages.items;
-  const sm = (pages.res && pages.res.summary) || { revenue:0, cost:0, counted:0, uncounted:0, units:0, retSum:0, receipts:0, pay:{}, losses:0 };
+  const sm = (pages.res && pages.res.summary) || { revenue:0, cost:0, counted:0, uncounted:0, units:0, retSum:0, receipts:0, pay:{}, losses:0, costedRev:0, lossNoCost:0 };
   const revenue = sm.revenue, cost = sm.cost||0, counted = sm.counted, uncounted = sm.uncounted, units = sm.units, retSum = sm.retSum, receipts = sm.receipts;
   const payTot = sm.pay || {};
-  const profit = revenue - cost;
-  const profitPct = revenue? Math.round(profit/revenue*100) : 0;
+  // profit ONLY on items whose buying price is known (an item without one used to count as 100% profit)
+  const S = { counted };
+  const profit = (sm.costedRev||0) - cost;
+  const profitPct = sm.costedRev? Math.round(profit/sm.costedRev*100) : 0;
   const avg = receipts? Math.round(revenue/receipts) : 0;
-  const losses = sm.losses||0;
+  const losses = sm.losses||0, lossNoCost = sm.lossNoCost||0;
+  // the previous period of the same length, from the server (returns there are counted on the day they happen)
+  const pv = pages.res && pages.res.prev;
+  const P = from && pv? { revenue:pv.revenue, profit:(pv.costedRev||0)-(pv.cost||0), receipts:pv.receipts, avg: pv.receipts? Math.round(pv.revenue/pv.receipts) : 0 } : null;
+  const Dl = ({ a, b })=>{ if(b==null) return null; if(!b) return a? <em style={{fontStyle:"normal", fontWeight:700, color:"#1f7a4d"}}>▲</em> : null;
+    const p = Math.round((a-b)/Math.abs(b)*100);
+    return <em style={{fontStyle:"normal", fontWeight:700, color: p>=0? "#1f7a4d" : "#b83f28"}}>{p>=0? "▲" : "▼"} {Math.abs(p)}%</em>; };
   const pending = ordersOn()? store.orders(shop.id).filter(o=>o.status==="new") : [];
   const payLabel = (id)=>{ const m=PAY_METHODS.find(x=>x.id===id); return m? m.label[lang] : id; };
   const payColor = (id)=>{ const i = PAY_METHODS.findIndex(m=>m.id===id); return i<0? SL_PAY[SL_PAY.length-1] : SL_PAY[i % (SL_PAY.length-1)]; };
   const payRows = Object.keys(payTot).map(k=>[k, payTot[k]]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
+
+  // ---- sale detail panel (receipt view) ----
+  const openSale = open? (list.find(x=>x.id===open) || null) : null;
+  const oi = openSale? list.findIndex(x=>x.id===open) : -1;
+  const goSale = (d)=>{ const n = list[oi + d]; if(n) setOpen(n.id); };
+  React.useEffect(()=>{
+    if(!open) return;
+    const k = (e)=>{ if(e.key==="Escape") setOpen(null); else if(e.key==="ArrowDown") goSale(1); else if(e.key==="ArrowUp") goSale(-1); };
+    addEventListener("keydown", k); return ()=>removeEventListener("keydown", k);
+  }, [open, oi, list.length]);
+  const receiptText = (s)=>{ const c = slCalc(s);
+    return [shop.name, fill(t.sl_d_sale,{n:s.no})+" · "+hxDate(s.at)+" "+slHM(s.at), ""]
+      .concat(s.lines.filter(l=>l.qty-(l.returned||0)>0).map(l=>{ const k = l.qty-(l.returned||0), v = lineVar(l);
+        return lineName(l)+(v? " ("+v+")" : "")+"\n   "+k+" × "+fmtNum(l.unit)+" = "+fmtNum(k*l.unit); }))
+      .concat(["", t.sl_d_total+": "+fmtPrice(c.sum,lang), payLabel(s.pay), "rastashops.com/"+shop.handle]).join("\n"); };
+  // built when rendered (it uses helpers defined further down, e.g. photo)
+  const renderDrawer = ()=>{ const s = openSale, c = slCalc(s);
+    const costSum = s.lines.reduce((n,l)=>{ const k = l.qty-(l.returned||0); return n + (k>0 && l.cost!=null? k*l.cost : 0); }, 0);
+    const txt = receiptText(s);
+    return ReactDOM.createPortal(
+      <>
+        <style>{SL_DRAWER_CSS}</style>
+        <div className="sld-scrim" onClick={()=>setOpen(null)}></div>
+        <aside className="sld" role="dialog" aria-label={fill(t.sl_d_sale,{n:s.no})}>
+          <div className="sld-h">
+            <div><h3>#{s.no}</h3><small>{hxDate(s.at)} · {slHM(s.at)}</small></div>
+            <div style={{alignSelf:"center"}}>{slPill(SL_ST[c.status], t["sl_st_"+c.status])}</div>
+            <div className="sld-nav">
+              <button type="button" className="icon-btn sm" disabled={oi<=0} onClick={()=>goSale(-1)} aria-label={t.sl_d_prev} title={t.sl_d_prev}><span style={{display:"inline-block", transform:"rotate(-90deg)"}}>{I.arrow({width:15,height:15})}</span></button>
+              <button type="button" className="icon-btn sm" disabled={oi<0 || oi>=list.length-1} onClick={()=>goSale(1)} aria-label={t.sl_d_next} title={t.sl_d_next}><span style={{display:"inline-block", transform:"rotate(90deg)"}}>{I.arrow({width:15,height:15})}</span></button>
+              <button type="button" className="icon-btn sm" onClick={()=>setOpen(null)} aria-label={t.g_close}>{I.x({width:16,height:16})}</button>
+            </div>
+          </div>
+          <div className="sld-b">
+            <div className="sld-meta">
+              <div><small>{t.sl_c_seller}</small><b>{sellerName(s)}</b></div>
+              <div><small>{t.sl_c_pay}</small>{slPill(payColor(s.pay), payLabel(s.pay))}</div>
+            </div>
+            <div className="sld-sec">{t.sl_d_items} · {fill(t.sl_d_pcs,{n:c.n})}</div>
+            {s.lines.map(l=>{ const k = l.qty-(l.returned||0), x = idx[l.variantId]; const pf = l.cost!=null? k*(l.unit-l.cost) : null;
+              return (
+                <div key={l.variantId} className={"sld-line"+(k<=0? " off" : "")}>
+                  {photo(x)}
+                  <div style={{minWidth:0}}>
+                    <b style={{display:"block", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{lineName(l)}</b>
+                    <em>{lineVar(l)}{x && x.v.barcode? " · "+x.v.barcode : ""}</em>
+                    <em>{l.qty} × {l.unit>0? fmtNum(l.unit) : t.pf_free}{l.returned>0 && <span style={{color:"#b83f28"}}> · −{l.returned} {t.sl_returned}</span>}</em>
+                    {vp.returns && k>0 && <button type="button" className="lnk" style={{fontSize:12.5, marginTop:4}} onClick={()=>{ setOpen(null); setRet({sale:s, line:l}); }}>{I.undo({width:12,height:12})} {t.sl_return}…</button>}
+                  </div>
+                  <div className="amt"><b>{fmtNum(Math.max(0,k)*l.unit)}</b>{vp.costs && pf!=null && <em style={{color: pf<0? "#b83f28" : "#1f7a4d"}}>{pf<0? "−"+fmtNum(Math.abs(pf)) : "+"+fmtNum(pf)}</em>}</div>
+                </div>
+              ); })}
+            <div className="sld-tot">
+              {c.retSum>0 && <div><span>{t.sl_d_ret}</span><span style={{color:"#b83f28"}}>−{fmtNum(c.retSum)}</span></div>}
+              {vp.costs && costSum>0 && <div><span>{t.sl_d_cost}</span><span>{fmtNum(costSum)}</span></div>}
+              {vp.costs && c.profit!=null && <div><span>{t.sl_profit}</span><span style={{color:"#1f7a4d", fontWeight:700}}>{fmtNum(c.profit)}{c.sum? " · "+Math.round(c.profit/c.sum*100)+"%" : ""}</span></div>}
+              <div className="big"><span>{t.sl_d_total}</span><span>{fmtPrice(c.sum,lang)}</span></div>
+            </div>
+          </div>
+          <div className="sld-f">
+            <a className="btn btn-soft btn-sm" style={{textDecoration:"none"}} target="_blank" rel="noreferrer" href={"https://t.me/share/url?url="+encodeURIComponent("https://rastashops.com/"+shop.handle)+"&text="+encodeURIComponent(txt)}>{I.tg({width:15,height:15})} {t.sl_d_share}</a>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={()=>{ try{ navigator.clipboard && navigator.clipboard.writeText(txt); }catch(e){} toast(t.sl_d_copied); }}>{I.copy({width:15,height:15})} {t.sl_d_copy}</button>
+          </div>
+        </aside>
+      </>, document.body);
+  };
 
   // revenue by day (by week-ish buckets when the range is long), from the server's per-day totals
   const { buckets, bSize } = slBuckets(pages.res && pages.res.days, since, until, pages.res && pages.res.minAt, pages.total);
@@ -166,12 +288,16 @@ function SalesView({ store, shop, t, lang, onOpenOrders, viewer }){
       )}
 
       <div className="hx-cards" style={{gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))"}}>
-        <div className="hx-card"><span>{t.sl_k_rev}</span><b>{fmtNum(revenue)}</b><small>{receipts} {t.sl_k_sales} · {units} {t.sl_k_units}</small></div>
-        {vp.costs && <div className="hx-card"><span>{t.sl_profit} <Info text={t.pf_what}/></span><b className={profit<0?"down":""}>{fmtNum(profit)}</b>
-          <small>{profitPct}%{uncounted>0? " · "+fill(t.sl_profit_note,{a:counted,b:units,c:uncounted}) : ""}</small></div>}
-        <div className="hx-card"><span>{t.sl_k_receipts}</span><b>{receipts}</b><small>{units} {t.sl_k_units}</small></div>
-        <div className="hx-card"><span>{t.sl_k_avg}</span><b>{fmtNum(avg)}</b></div>
-        <div className="hx-card"><span>{t.sl_k_ret}</span><b className={retSum? "down" : ""}>{fmtNum(retSum)}</b>{vp.costs && <small>{t.sl_losses}: {fmtNum(losses)}</small>}</div>
+        <div className="hx-card"><span>{t.sl_k_rev}</span><b>{fmtNum(revenue)}</b><small><Dl a={revenue} b={P && P.revenue}/> {P? fill(t.sl_vs,{n:spanDays}) : ""}</small></div>
+        {vp.costs && <div className="hx-card"><span>{t.sl_profit} <Info text={t.pf_what}/></span><b className={profit<0?"down":""}>{S.counted? fmtNum(profit) : "—"}</b>
+          <small>{S.counted? <><Dl a={profit} b={P && P.profit}/> {profitPct}%</> : null}{uncounted>0 && <span style={{display:"block"}}>{fill(t.sl_pf_cov,{a:counted, b:units})}</span>}</small></div>}
+        <div className="hx-card"><span>{t.sl_k_receipts}</span><b>{receipts}</b><small><Dl a={receipts} b={P && P.receipts}/> {units} {t.sl_k_units}</small></div>
+        <div className="hx-card"><span>{t.sl_k_avg}</span><b>{fmtNum(avg)}</b><small><Dl a={avg} b={P && P.avg}/></small></div>
+      </div>
+      {/* smaller second row: money that went back or was lost */}
+      <div style={{display:"flex", gap:18, flexWrap:"wrap", margin:"10px 2px 0", fontSize:13.5, color:"var(--soft)"}}>
+        <span>{t.sl_k_ret}: <b style={{color: retSum? "#b83f28" : "var(--ink)"}}>{fmtNum(retSum)}</b></span>
+        {vp.costs && <span>{t.sl_losses}: <b style={{color: losses? "#b83f28" : "var(--ink)"}}>{fmtNum(losses)}</b>{lossNoCost>0 && <> · {fill(t.sl_loss_nc,{n:lossNoCost})}</>}</span>}
       </div>
 
       {pages.total>0 && (
@@ -249,9 +375,9 @@ function SalesView({ store, shop, t, lang, onOpenOrders, viewer }){
                     <span style={{whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis"}}>{sellerName(s)}</span>
                     <span>{slPill(SL_ST[c.status], t["sl_st_"+c.status])}</span>
                     <span style={{whiteSpace:"nowrap"}}><b>{hxDate(s.at)}</b> <span style={{color:"var(--soft)"}}>{slHM(s.at)}</span></span>
-                    <span style={{color:"var(--soft)", display:"flex", justifyContent:"center"}}>{isOpen? I.minus({width:15,height:15}) : I.plus({width:15,height:15})}</span>
+                    <span style={{color: isOpen? "var(--ink)" : "var(--soft)", display:"flex", justifyContent:"center"}}>{I.arrow({width:15,height:15})}</span>
                   </div>
-                  {isOpen && (
+                  {SL_INLINE && isOpen && (
                     <div style={{padding:"4px 16px 14px 100px", background:"var(--paper)", borderBottom:"1px solid var(--line-2)"}}>
                       <div style={{display:"grid", gridTemplateColumns:SL_LINE_COLS, gap:12, padding:"8px 0", fontSize:12, fontWeight:700, color:"var(--soft)", textTransform:"uppercase", letterSpacing:".03em"}}>
                         <span>{t.hc_product}</span><span style={num}>{t.sl_c_line}</span><span style={num}>{t.hc_sum}</span><span style={num}>{vp.costs? t.sl_profit : ""}</span><span></span>
@@ -279,6 +405,7 @@ function SalesView({ store, shop, t, lang, onOpenOrders, viewer }){
           </div>
         </div>
       )}
+      {openSale && renderDrawer()}
       {pages.hasMore && <button className="btn btn-soft hist-more" disabled={pages.loading} onClick={pages.more}>{t.h_more} · {pages.total-list.length}</button>}
       {manual && <ManualSaleModal store={store} shop={shop} t={t} lang={lang} onClose={()=>setManual(false)}/>}
       {ret && <ReturnModal sale={ret.sale} line={ret.line} t={t} lang={lang} onClose={()=>setRet(null)}

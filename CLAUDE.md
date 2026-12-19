@@ -51,4 +51,4 @@ the same code (`pendingReq` in `App.jsx`). Buyers never need to log in for this.
 
 - Feature flags stay off: `ORDERS_ON`, `REVIEWS_ON`, `CHAT_ON` (their store methods are local no-ops).
 - Files are UTF-8 with Uzbek/Russian text: edit with UTF-8-safe tools (PowerShell 5 `Get-Content` breaks them).
-- `DevTour.jsx` (page navigator) loads only in `npm run dev`.
+- The prototype's page navigator (`DevTour.jsx`) was removed on 19.12.2026.

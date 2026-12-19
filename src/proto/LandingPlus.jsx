@@ -105,7 +105,158 @@ function LpHero({ store, t, lang, onStart, onExplore }){
   );
 }
 
+// ===== Pricing v2: Bepul (catalogue) · Start · Pro · Biznes — 14 days of Pro free, no card =====
+addI18N({
+  lh_p1:        ["14 days of Pro free", "14 дней Pro бесплатно", "14 kun Pro bepul"],
+  pp_kick:      ["Plans", "Тарифы", "Tariflar"],
+  pp_title:     ["Start free. Pay when you grow.", "Начните бесплатно. Платите, когда растёте.", "Bepul boshlang. O‘sganingizda to‘lang."],
+  pp_sub:       ["Every new shop gets 14 days of Pro free — no card. Then keep a free catalogue or pick a plan.", "Каждый новый магазин получает 14 дней Pro бесплатно — без карты. Потом — бесплатный каталог или любой тариф.", "Har bir yangi do‘kon 14 kun Pro’ni bepul oladi — karta shart emas. Keyin bepul katalog yoki istalgan tarif."],
+  pp_free:      ["Free", "Бесплатный", "Bepul"],
+  pp_start:     ["Start", "Start", "Start"],
+  pp_pro:       ["Pro", "Pro", "Pro"],
+  pp_biz:       ["Business", "Бизнес", "Biznes"],
+  pp_free_d:    ["A catalogue for your Instagram bio", "Каталог для шапки Instagram", "Instagram bio uchun katalog"],
+  pp_start_d:   ["For selling online", "Для продаж онлайн", "Onlayn sotish uchun"],
+  pp_pro_d:     ["A shop or stall + Instagram and Telegram", "Магазин или точка + Instagram и Telegram", "Do‘kon yoki rasta + Instagram va Telegram"],
+  pp_biz_d:     ["Several shops or a team", "Несколько точек или команда", "Bir nechta do‘kon yoki jamoa"],
+  pp_forever:   ["free forever", "бесплатно навсегда", "doim bepul"],
+  pp_btn_free:  ["Create a free catalogue", "Создать каталог", "Bepul katalog yaratish"],
+  pp_btn_try:   ["Try 14 days free", "14 дней бесплатно", "14 kun bepul sinash"],
+  pp_all_prev:  ["Everything in {p}, plus:", "Всё из {p}, а также:", "{p}dagi hammasi, yana:"],
+  pp_early:     ["First 50 paying sellers: Pro for 99 000 so‘m / month for a whole year.", "Первые 50 платящих продавцов: Pro за 99 000 сум / мес на целый год.", "Birinchi 50 ta to‘lovchi sotuvchi: Pro — oyiga 99 000 so‘m, butun yil."],
+  pp_extra:     ["Extra shop +79 000 so‘m / month", "Доп. точка +79 000 сум / мес", "Qo‘shimcha do‘kon +79 000 so‘m / oy"],
+  // card bullets
+  pf_f1:["20 products","20 товаров","20 ta mahsulot"], pf_f2:["Shop page + link in bio","Страница магазина + link in bio","Do‘kon sahifasi + link in bio"],
+  pf_f3:["Buttons: Telegram, Instagram, call","Кнопки: Telegram, Instagram, звонок","Tugmalar: Telegram, Instagram, qo‘ng‘iroq"], pf_f4:["Listed in Explore","В каталоге магазинов","Do‘konlar ro‘yxatida"],
+  pf_f5:["Catalogue inside Telegram","Каталог внутри Telegram","Telegram ichida katalog"],
+  pf_s1:["300 products","300 товаров","300 ta mahsulot"], pf_s2:["Basket → link → Telegram","Корзина → ссылка → Telegram","Savat → havola → Telegram"],
+  pf_s3:["@rastashops_bot alerts","Уведомления @rastashops_bot","@rastashops_bot xabarlari"], pf_s4:["Stock per size & colour + stock count","Остатки по размеру и цвету + инвентаризация","O‘lcham va rang bo‘yicha qoldiq + inventarizatsiya"],
+  pf_s5:["Sell by scanning barcodes","Продажа по штрихкоду","Shtrix-kod bilan sotish"], pf_s6:["No “rastashops” mark, all themes","Без надписи rastashops, все темы","“rastashops” belgisiz, barcha mavzular"],
+  pf_p1:["Unlimited products","Безлимит товаров","Cheksiz mahsulot"], pf_p2:["Several customers at the till + returns","Несколько покупателей на кассе + возвраты","Kassada bir nechta xaridor + qaytarish"],
+  pf_p3:["Profit + full reports","Прибыль + полные отчёты","Foyda + to‘liq hisobotlar"], pf_p4:["Your own Telegram bot","Свой Telegram-бот","O‘z Telegram botingiz"],
+  pf_p5:["Batch & thermal labels","Этикетки пачкой + термопринтер","To‘plam yorliqlar + termoprinter"], pf_p6:["3 users · own domain","3 пользователя · свой домен","3 foydalanuvchi · o‘z domeningiz"],
+  pf_b1:["3 shops in one account","3 точки в одном аккаунте","Bitta akkauntda 3 do‘kon"], pf_b2:["10 users with roles","10 пользователей с ролями","Rollar bilan 10 foydalanuvchi"],
+  pf_b3:["Reports by seller and shop","Отчёты по продавцам и точкам","Sotuvchi va do‘kon bo‘yicha hisobot"], pf_b4:["Priority support + setup help","Приоритетная поддержка + настройка","Ustuvor yordam + sozlashda yordam"],
+  // compare table
+  pc_g1:["Catalogue","Каталог","Katalog"], pc_g2:["Orders in Telegram","Заказы в Telegram","Telegramda buyurtmalar"], pc_g3:["Stock","Склад","Ombor"], pc_g4:["Selling in store","Продажи в магазине","Do‘konda sotish"], pc_g5:["Sales & team","Продажи и команда","Sotuv va jamoa"],
+  pc_prod:["Products","Товары","Mahsulotlar"], pc_photo:["Photos per product","Фото на товар","Mahsulotga surat"], pc_theme:["Themes","Темы","Mavzular"],
+  pc_mark:["“rastashops” mark removed","Без надписи rastashops","“rastashops” belgisiz"], pc_dom:["Own domain","Свой домен","O‘z domeni"],
+  pc_basket:["Basket → Telegram + Requests","Корзина → Telegram + Запросы","Savat → Telegram + So‘rovlar"], pc_bot:["@rastashops_bot alerts","Уведомления бота","Bot xabarlari"],
+  pc_mini:["Shop inside Telegram","Магазин внутри Telegram","Telegram ichida do‘kon"], pc_own:["Your own branded bot","Свой бот с вашим именем","O‘z nomingizdagi bot"],
+  pc_stock:["Stock","Остатки","Qoldiq"], pc_hist:["Stock in/out + history","Приход/расход + история","Kirim/chiqim + tarix"], pc_bc:["Barcodes + scanning","Штрихкоды + скан","Shtrix-kod + skan"],
+  pc_lbl:["Labels","Этикетки","Yorliqlar"], pc_cnt:["Stock count by scanner","Инвентаризация","Inventarizatsiya"], pc_profit:["Buying price & profit","Закупка и прибыль","Xarid narxi va foyda"],
+  pc_till:["Scan & sell till","Касса со сканером","Skanerli kassa"], pc_multi:["Several customers at once","Несколько покупателей сразу","Bir vaqtda bir nechta xaridor"], pc_ret:["Returns + receipt to Telegram","Возвраты + чек в Telegram","Qaytarish + chek Telegramga"],
+  pc_sales:["Sales list & stats","Продажи и статистика","Sotuvlar va statistika"], pc_exp:["Breakdowns + export","Разбивки + экспорт","Tahlil + eksport"], pc_users:["Users","Пользователи","Foydalanuvchilar"],
+  pc_shops:["Shops","Точки","Do‘konlar"], pc_ai:["AI photo improvement / month","AI-улучшение фото / мес","AI surat yaxshilash / oy"],
+  pv_manual:["in stock / sold out","есть / нет","bor / tugadi"], pv_num:["numbers","числа","soni bilan"], pv_90:["90 days","90 дней","90 kun"], pv_full:["full","полностью","to‘liq"],
+  pv_one:["one at a time","по одной","bittadan"], pv_batch:["batch + thermal","пачкой + термо","to‘plam + termo"], pv_basic:["basic","базово","oddiy"], pv_cat:["catalogue","каталог","katalog"], pv_all:["all","все","hammasi"], pv_inf:["unlimited","безлимит","cheksiz"],
+  // FAQ (14-day trial)
+  pr_a1: ["No. Log in with Telegram and use Pro free for 14 days. No card, nothing is charged.", "Нет. Войдите через Telegram и пользуйтесь Pro 14 дней бесплатно. Без карты, ничего не списывается.", "Yo‘q. Telegram orqali kiring va 14 kun Pro’dan bepul foydalaning. Karta shart emas, hech narsa yechilmaydi."],
+  pr_q2: ["What happens after 14 days?", "Что будет через 14 дней?", "14 kundan keyin nima bo‘ladi?"],
+  pr_a2: ["Pick a plan to keep everything. If you don't, your shop becomes a free catalogue: all data is kept, 20 products stay visible, the basket, stock and till switch off until you upgrade.", "Выберите тариф, чтобы сохранить всё. Иначе магазин станет бесплатным каталогом: данные сохранятся, видно 20 товаров, корзина, склад и касса выключатся.", "Hammasini saqlash uchun tarif tanlang. Aks holda do‘kon bepul katalogga aylanadi: ma’lumotlar saqlanadi, 20 ta mahsulot ko‘rinadi, savat, ombor va kassa o‘chadi."],
+});
+const PP_PLANS = [
+  { id:"free",  price:0,      year:0 },
+  { id:"start", price:49000,  year:470000 },
+  { id:"pro",   price:149000, year:1430000, popular:true },
+  { id:"biz",   price:249000, year:2390000 },
+];
+const PP_BULLETS = { free:["pf_f1","pf_f2","pf_f3","pf_f4","pf_f5"], start:["pf_s1","pf_s2","pf_s3","pf_s4","pf_s5","pf_s6"],
+  pro:["pf_p1","pf_p2","pf_p3","pf_p4","pf_p5","pf_p6"], biz:["pf_b1","pf_b2","pf_b3","pf_b4"] };
+// true = included, false = not, "pv_…" = a translated value, anything else = shown as is
+const PP_ROWS = [
+  ["pc_g1"],
+  ["pc_prod", "20", "300", "pv_inf", "pv_inf"], ["pc_photo", "3", "6", "6", "6"], ["pc_theme", "2", "pv_all", "pv_all", "pv_all"],
+  ["pc_mark", false, true, true, true], ["pc_dom", false, false, true, true],
+  ["pc_g2"],
+  ["pc_basket", false, true, true, true], ["pc_bot", false, true, true, true], ["pc_mini", "pv_cat", true, true, true], ["pc_own", false, false, true, true],
+  ["pc_g3"],
+  ["pc_stock", "pv_manual", "pv_num", "pv_num", "pv_num"], ["pc_hist", false, "pv_90", "pv_full", "pv_full"], ["pc_bc", false, true, true, true],
+  ["pc_lbl", false, "pv_one", "pv_batch", "pv_batch"], ["pc_cnt", false, true, true, true], ["pc_profit", false, false, true, true],
+  ["pc_g4"],
+  ["pc_till", false, true, true, true], ["pc_multi", false, false, true, true], ["pc_ret", false, false, true, true],
+  ["pc_g5"],
+  ["pc_sales", false, "pv_basic", "pv_full", "pv_full"], ["pc_exp", false, false, true, true], ["pc_users", "1", "1", "3", "10"], ["pc_shops", "1", "1", "1", "3"], ["pc_ai", "—", "30", "100", "300"],
+];
+
 function LpPricing({ t, lang, onStart }){
+  const [yearly, setYearly] = React.useState(false);
+  const [open, setOpen] = React.useState(0);
+  const nm = (id)=> t["pp_"+id];
+  const prevName = { start:"free", pro:"start", biz:"pro" };
+  const faqs = [1,2,3,4,5].map(i=>[t["pr_q"+i], t["pr_a"+i]]);
+  const COLS = "minmax(180px,1.6fr) repeat(4,minmax(86px,1fr))";
+  const cell = (v)=> v===true? <span style={{color:"#1f7a4d"}}>{I.check({width:18,height:18})}</span>
+    : v===false? <span style={{color:"var(--faint, #b9b2a6)"}}>—</span>
+    : <span style={{fontWeight:600, fontSize:13.5}}>{String(v).indexOf("pv_")===0? t[v] : v}</span>;
+  return (
+    <section className="sect pricing-sect pr" id="pricing">
+      <div className="wrap">
+        <div className="sect-head" data-reveal>
+          <span className="kicker">{t.pp_kick}</span>
+          <h2>{t.pp_title}</h2>
+          <p>{t.pp_sub}</p>
+        </div>
+        <div className="pr-switch" role="tablist" data-reveal>
+          <button role="tab" aria-selected={!yearly} className={!yearly?"on":""} onClick={()=>setYearly(false)}>{t.pr_monthly}</button>
+          <button role="tab" aria-selected={yearly} className={yearly?"on":""} onClick={()=>setYearly(true)}>{t.pr_yearly} <i>−20%</i></button>
+        </div>
+        <div className="pr-cards" style={{display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(230px,1fr))", gap:16, alignItems:"stretch"}}>
+          {PP_PLANS.map((p,i)=>{
+            const mo = yearly? Math.round(p.year/12/500)*500 : p.price;
+            return (
+              <div key={p.id} className={"pr-card"+(p.popular?" pop":"")} data-reveal style={{"--ri":i, display:"flex", flexDirection:"column"}}>
+                <div className="pr-card-h"><b>{nm(p.id)}</b>{p.popular && <span className="pr-pop">{t.pr_popular}</span>}</div>
+                <p className="pr-card-d">{t["pp_"+p.id+"_d"]}</p>
+                <div className="pr-price"><b>{p.price? fmtNum(mo) : "0"}</b><span>{CURRENCY[lang]} {t.pr_per_mo}</span></div>
+                <div className="pr-billed">{!p.price? t.pp_forever : yearly? fill(t.pr_billed_y,{p:fmtPrice(p.year,lang)}) : t.pr_billed_m}</div>
+                <button className={"btn btn-lg "+(p.popular?"btn-accent":"btn-soft")} onClick={onStart}>{p.price? t.pp_btn_try : t.pp_btn_free} {I.arrow({width:18,height:18})}</button>
+                <ul className="pr-feats">
+                  {prevName[p.id] && <li style={{fontWeight:700, listStyle:"none"}}>{fill(t.pp_all_prev,{p:nm(prevName[p.id])})}</li>}
+                  {PP_BULLETS[p.id].map(k=><li key={k}>{I.check({width:16,height:16})} {t[k]}</li>)}
+                  {p.id==="biz" && <li style={{color:"var(--soft)"}}>{I.plus({width:14,height:14})} {t.pp_extra}</li>}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div data-reveal style={{margin:"18px auto 0", maxWidth:640, textAlign:"center", padding:"12px 16px", borderRadius:14, background:"var(--primary-tint, #fdeee8)", fontWeight:600}}>
+          {I.spark({width:15,height:15})} {t.pp_early}
+        </div>
+
+        <div className="pr-compare" data-reveal>
+          <h3>{t.pr_compare}</h3>
+          <div style={{overflowX:"auto"}}>
+            <div role="table" style={{minWidth:640}}>
+              <div role="row" style={{display:"grid", gridTemplateColumns:COLS, gap:8, padding:"12px 8px", fontWeight:800, position:"sticky", top:0, background:"var(--bg, #fff)", borderBottom:"2px solid var(--ink)"}}>
+                <span role="columnheader"></span>{PP_PLANS.map(p=><span key={p.id} role="columnheader" style={{textAlign:"center", color: p.popular? "var(--primary)" : undefined}}>{nm(p.id)}</span>)}
+              </div>
+              {PP_ROWS.map((r,i)=> r.length===1
+                ? <div key={i} role="row" style={{padding:"16px 8px 6px", fontSize:12.5, fontWeight:800, letterSpacing:".05em", textTransform:"uppercase", color:"var(--soft)"}}><span role="cell">{t[r[0]]}</span></div>
+                : <div key={i} role="row" style={{display:"grid", gridTemplateColumns:COLS, gap:8, alignItems:"center", padding:"10px 8px", borderBottom:"1px solid var(--line-2, #eee)"}}>
+                    <span role="cell">{t[r[0]]}</span>
+                    {r.slice(1).map((v,k)=><span key={k} role="cell" style={{textAlign:"center", background: PP_PLANS[k].popular? "color-mix(in srgb, var(--primary) 6%, transparent)" : undefined, borderRadius:8, padding:"4px 0"}}>{cell(v)}</span>)}
+                  </div>)}
+            </div>
+          </div>
+        </div>
+
+        <div className="pr-faq" data-reveal>
+          <h3>{t.pr_faq}</h3>
+          {faqs.map(([q,a],i)=>(
+            <div key={i} className={"pr-q"+(open===i?" open":"")}>
+              <button onClick={()=>setOpen(open===i? -1 : i)} aria-expanded={open===i}>{q}<span>{open===i? I.minus({width:18,height:18}) : I.plus({width:18,height:18})}</span></button>
+              {open===i && <p>{a}</p>}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// previous 2-plan pricing (kept for reference, not used)
+function LpPricingOld({ t, lang, onStart }){
   const [yearly, setYearly] = React.useState(false);
   const [open, setOpen] = React.useState(0);
   const plans = window.PLANS || [];

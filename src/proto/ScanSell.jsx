@@ -15,6 +15,79 @@ addI18N({
 });
 const POS_MAX = 8;
 
+// ===== Reusable barcode scanner window: phone camera + USB/Bluetooth scanner + typing =====
+addI18N({
+  bs_point:    ["Point the camera at a barcode — or use a USB scanner", "Наведите камеру на штрихкод — или используйте USB-сканер", "Kamerani shtrix-kodga qarating — yoki USB skanerdan foydalaning"],
+  bs_cam_off:  ["Camera unavailable — type the code or use a USB scanner", "Камера недоступна — введите код или используйте USB-сканер", "Kamera ishlamayapti — kodni yozing yoki USB skaner ishlating"],
+  bs_type:     ["Type a barcode", "Введите штрихкод", "Shtrix-kodni yozing"],
+  bs_add:      ["Add", "Добавить", "Qo‘shish"],
+  bs_demo:     ["Simulate a scan (demo)", "Имитировать скан (демо)", "Skanni sinash (demo)"],
+  bs_demo_new: ["Simulate a new code", "Имитировать новый код", "Yangi kodni sinash"],
+});
+function BarcodeScanModal({ t, title, sub, onCode, onClose, demoCodes, demoNew, wide, foot, children }){
+  const videoRef = React.useRef(null);
+  const buf = React.useRef("");
+  const last = React.useRef({ c:"", at:0 });
+  const [cam, setCam] = React.useState("idle");
+  const [typed, setTyped] = React.useState("");
+  const cb = React.useRef(onCode); cb.current = onCode;
+  // camera sees the same code many times a second — count it once per 1.2 s; a USB scanner / typing always counts
+  const emit = (raw, fromCam)=>{ const c = String(raw||"").trim().toUpperCase(); if(!c) return; const now = Date.now();
+    if(fromCam && last.current.c===c && now-last.current.at<1200) return;
+    last.current = { c, at:now }; try{ navigator.vibrate && navigator.vibrate(35); }catch(e){} cb.current(c); };
+  React.useEffect(()=>{
+    let stream, timer, stop = false;
+    (async ()=>{
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" } });
+        if(stop){ stream.getTracks().forEach(x=>x.stop()); return; }
+        if(videoRef.current){ videoRef.current.srcObject = stream; await videoRef.current.play().catch(()=>{}); }
+        setCam("live");
+        if("BarcodeDetector" in window){
+          const det = new window.BarcodeDetector({ formats:["ean_13","ean_8","upc_a","code_128","code_39","qr_code"] });
+          const tick = async ()=>{ if(stop) return; try{ const codes = await det.detect(videoRef.current); if(codes && codes[0]) emit(codes[0].rawValue, true); }catch(e){} timer = setTimeout(tick, 350); };
+          tick();
+        }
+      }catch(e){ setCam("off"); }
+    })();
+    return ()=>{ stop = true; clearTimeout(timer); if(stream) stream.getTracks().forEach(x=>x.stop()); };
+  }, []);
+  React.useEffect(()=>{
+    function onKey(e){
+      if(e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      if(e.key==="Enter"){ if(buf.current.length>3) emit(buf.current); buf.current = ""; return; }
+      if(e.key.length===1) buf.current += e.key;
+      if(buf.current.length>40) buf.current = "";
+    }
+    window.addEventListener("keydown", onKey);
+    return ()=> window.removeEventListener("keydown", onKey);
+  }, []);
+  const submit = ()=>{ if(typed.trim()){ emit(typed); setTyped(""); } };
+  return (
+    <Modal wide={wide} title={title} sub={sub} onClose={onClose} foot={foot}>
+      <div style={{position:"relative", borderRadius:16, overflow:"hidden", background:"#111", aspectRatio:"16/9", maxHeight:260, display:"grid", placeItems:"center"}}>
+        <video ref={videoRef} playsInline muted style={{position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", opacity: cam==="live"? 1 : 0}}></video>
+        <div aria-hidden="true" style={{position:"relative", width:"62%", height:"42%", border:"2px solid rgba(255,255,255,.85)", borderRadius:12, boxShadow:"0 0 0 999px rgba(0,0,0,.28)"}}>
+          <span style={{position:"absolute", left:8, right:8, top:"50%", height:2, background:"#e8573a", boxShadow:"0 0 12px #e8573a"}}></span>
+        </div>
+        <span style={{position:"absolute", left:0, right:0, bottom:10, textAlign:"center", color:"#fff", fontSize:13, fontWeight:600, textShadow:"0 1px 4px rgba(0,0,0,.6)"}}>{cam==="off"? t.bs_cam_off : t.bs_point}</span>
+      </div>
+      <div style={{display:"flex", gap:8, marginTop:12}}>
+        <div className="inline-search grow" style={{flex:1}}>{I.barcode({width:17,height:17})}
+          <input value={typed} onChange={e=>setTyped(e.target.value.toUpperCase().slice(0,30))} onKeyDown={e=>{ if(e.key==="Enter"){ e.preventDefault(); submit(); } }} placeholder={t.bs_type} aria-label={t.bs_type}/></div>
+        <button type="button" className="btn btn-soft btn-sm" disabled={!typed.trim()} onClick={submit}>{t.bs_add}</button>
+      </div>
+      {(demoCodes && demoCodes.length>0 || demoNew) && (
+        <div style={{display:"flex", gap:12, flexWrap:"wrap", marginTop:8}}>
+          {demoCodes && demoCodes.length>0 && <button type="button" className="lnk" onClick={()=>emit(demoCodes[Math.floor(Math.random()*demoCodes.length)])}>{I.spark({width:13,height:13})} {t.bs_demo}</button>}
+          {demoNew && <button type="button" className="lnk" onClick={()=>emit("478"+String(Math.floor(Math.random()*1e9)).padStart(10,"0"))}>{I.spark({width:13,height:13})} {t.bs_demo_new}</button>}
+        </div>
+      )}
+      {children}
+    </Modal>
+  );
+}
+
 function ScanSell({ store, shop, t, lang, onClose, onAddProduct }){
   const st = store.settings(shop.id);
   const products = store.products(shop.id);
@@ -178,7 +251,7 @@ function ScanSell({ store, shop, t, lang, onClose, onAddProduct }){
             <div className="pos-err">
               <b>{t.sc_notfound}</b><code>{err}</code>
               <div className="pos-err-acts">
-                <button className="btn btn-accent btn-xs" onClick={()=>{ setErr(null); onAddProduct&&onAddProduct(); }}>{I.plus({width:14,height:14})} {t.sc_addnew}</button>
+                <button className="btn btn-accent btn-xs" onClick={()=>{ const code = err; setErr(null); onAddProduct&&onAddProduct(code); }}>{I.plus({width:14,height:14})} {t.sc_addnew}</button>
                 <button className="btn btn-ghost btn-xs" onClick={()=>setErr(null)}>{t.g_close}</button>
               </div>
             </div>
@@ -246,7 +319,44 @@ function ScanSell({ store, shop, t, lang, onClose, onAddProduct }){
   );
 }
 
-Object.assign(window, { ScanSell });
+// camera only (no window) — for screens that already have a search box a USB scanner can type into
+function ScanCam({ t, onCode, height }){
+  const videoRef = React.useRef(null);
+  const last = React.useRef({ c:"", at:0 });
+  const [cam, setCam] = React.useState("idle");
+  const cb = React.useRef(onCode); cb.current = onCode;
+  React.useEffect(()=>{
+    let stream, timer, stop = false;
+    (async ()=>{
+      try{
+        stream = await navigator.mediaDevices.getUserMedia({ video:{ facingMode:"environment" } });
+        if(stop){ stream.getTracks().forEach(x=>x.stop()); return; }
+        if(videoRef.current){ videoRef.current.srcObject = stream; await videoRef.current.play().catch(()=>{}); }
+        setCam("live");
+        if("BarcodeDetector" in window){
+          const det = new window.BarcodeDetector({ formats:["ean_13","ean_8","upc_a","code_128","code_39","qr_code"] });
+          const tick = async ()=>{ if(stop) return;
+            try{ const codes = await det.detect(videoRef.current); const c = codes && codes[0] && String(codes[0].rawValue).trim().toUpperCase(); const now = Date.now();
+              if(c && !(last.current.c===c && now-last.current.at<1200)){ last.current = { c, at:now }; try{ navigator.vibrate && navigator.vibrate(35); }catch(e){} cb.current(c); } }catch(e){}
+            timer = setTimeout(tick, 350); };
+          tick();
+        }
+      }catch(e){ setCam("off"); }
+    })();
+    return ()=>{ stop = true; clearTimeout(timer); if(stream) stream.getTracks().forEach(x=>x.stop()); };
+  }, []);
+  return (
+    <div style={{position:"relative", borderRadius:14, overflow:"hidden", background:"#111", height:height||170, display:"grid", placeItems:"center"}}>
+      <video ref={videoRef} playsInline muted style={{position:"absolute", inset:0, width:"100%", height:"100%", objectFit:"cover", opacity: cam==="live"? 1 : 0}}></video>
+      <div aria-hidden="true" style={{position:"relative", width:"60%", height:"46%", border:"2px solid rgba(255,255,255,.85)", borderRadius:10, boxShadow:"0 0 0 999px rgba(0,0,0,.28)"}}>
+        <span style={{position:"absolute", left:8, right:8, top:"50%", height:2, background:"#e8573a", boxShadow:"0 0 12px #e8573a"}}></span>
+      </div>
+      <span style={{position:"absolute", left:0, right:0, bottom:8, textAlign:"center", color:"#fff", fontSize:12.5, fontWeight:600, textShadow:"0 1px 4px rgba(0,0,0,.6)"}}>{cam==="off"? t.bs_cam_off : t.bs_point}</span>
+    </div>
+  );
+}
+
+Object.assign(window, { ScanSell, BarcodeScanModal, ScanCam });
 
 // ---- port: publish top-level names, as the classic <script> did ----
-Object.assign(window, { POS_MAX, ScanSell });
+Object.assign(window, { POS_MAX, ScanSell, BarcodeScanModal, ScanCam });

@@ -56,6 +56,12 @@ addI18N({
   pa_opts_add:["Add sizes, colours or options","Добавить размеры, цвета или варианты","O‘lcham, rang yoki variant qo‘shish"],
   pa_optname:["Your own option","Свой вариант","O‘z variantingiz"],
   pa_optname_ph:["Own option name, e.g. Pattern","Своё название, напр. Узор","O‘z nomi, mas. Naqsh"],
+  bs_add_btn:["Add by barcode","Добавить по штрихкоду","Shtrix-kod bilan qo‘shish"],
+  bs_add_title:["Scan the product's barcode","Отсканируйте штрихкод товара","Mahsulot shtrix-kodini skanerlang"],
+  bs_add_sub:["Already yours → it opens. New → a new product form with this barcode filled in.","Уже есть → откроется. Новый → форма нового товара с этим кодом.","Bor bo‘lsa — ochiladi. Yangi bo‘lsa — shu kod yozilgan yangi mahsulot formasi."],
+  bs_found:["Already in your products: {p}","Уже есть в товарах: {p}","Mahsulotlaringizda bor: {p}"],
+  bs_field:["Scan into this field","Сканировать в поле","Skanerlab kiritish"],
+  bs_taken:["This barcode already belongs to {p}","Этот штрихкод уже у товара «{p}»","Bu shtrix-kod allaqachon «{p}»da bor"],
   pa_opts_d:["Only if this product comes in more than one version.","Только если у товара несколько вариантов.","Faqat mahsulotning bir nechta varianti bo‘lsa."],
 });
 // guess a leaf category from the product name (any language)
@@ -91,7 +97,7 @@ function suggestLeaf(text){
   return null;
 }
 
-function ProductModal({ store, shop, init, t, lang, onClose }){
+function ProductModal({ store, shop, init, t, lang, onClose, initBarcode }){
   const isEdit = !!init;
   const langs = ["uz","ru","en"];
   const [pid] = React.useState(()=> init? init.id : "p"+Math.random().toString(36).slice(2,8));
@@ -128,8 +134,10 @@ function ProductModal({ store, shop, init, t, lang, onClose }){
   const [codes, setCodes] = React.useState(()=>{
     const o = {};
     (init? init.variants : []).forEach(v=>{ o[optionsKey(v.options||{})||"default"] = v.barcode || ""; });
+    if(!init && initBarcode) o["default"] = initBarcode;   // started from a scan: the scanned code is already filled in
     return o;
   });
+  const [scanFor, setScanFor] = React.useState(null);   // which variant row is being scanned into
   // per-variant price: empty = use the main price
   const [prices, setPrices] = React.useState(()=>{
     const o = {};
@@ -137,7 +145,7 @@ function ProductModal({ store, shop, init, t, lang, onClose }){
     return o;
   });
   const [showOpts, setShowOpts] = React.useState(()=> !!(init && (init.variants||[]).some(v=>Object.keys(v.options||{}).length)));
-  const [adv, setAdv] = React.useState(()=> !!(init && (init.variants||[]).some(v=>v.barcode || v.avgCost!=null)));
+  const [adv, setAdv] = React.useState(()=> !!initBarcode || !!(init && (init.variants||[]).some(v=>v.barcode || v.avgCost!=null)));
   const [more, setMore] = React.useState(false);
   const [optName, setOptName] = React.useState(init && init.optName? init.optName : "");
   const [catTouched, setCatTouched] = React.useState(!!init);
@@ -207,6 +215,7 @@ function ProductModal({ store, shop, init, t, lang, onClose }){
                   <span className="vq-bc-ic">{I.barcode({width:15,height:15})}</span>
                   <input className="vq-bc-in" value={code} placeholder={t.bc_scan_in}
                     onChange={e=>setCodes(s=>({...s,[label]:e.target.value.toUpperCase()}))}/>
+                  <button type="button" className="vq-bc-act" title={t.bs_field} aria-label={t.bs_field} onClick={()=>setScanFor(label)}>{I.camera({width:14,height:14})}</button>
                   {code
                     ? <button className="vq-bc-act" onClick={()=>setCodes(s=>({...s,[label]:""}))}>{I.x({width:14,height:14})}</button>
                     : <button className="vq-bc-act gen" onClick={()=>setCodes(s=>({...s,[label]:nextBarcode(shop.id)}))}>{I.spark({width:13,height:13})} {t.bc_generate}</button>}
@@ -407,6 +416,15 @@ function ProductModal({ store, shop, init, t, lang, onClose }){
           {t.pr_visible}
         </label>
       </div>
+      {scanFor && (
+        <BarcodeScanModal t={t} title={t.bs_field} sub={variantLabel(catId, (combos.find(o=>(optionsKey(o)||"default")===scanFor)||{}), lang) || textFB(names, lang)}
+          demoNew onClose={()=>setScanFor(null)}
+          onCode={(c)=>{
+            const hit = store.findByBarcode(shop.id, c);
+            if(hit && hit.p.id!==pid){ toast(fill(t.bs_taken,{p:textFB(hit.p.name,lang)}), "warn"); return; }
+            setCodes(s=>({ ...s, [scanFor]:c })); setScanFor(null);
+          }}/>
+      )}
       {studio && (
         <StudioModal store={store} shop={shop} slotId={studio.sid} src={studio.url} t={t} lang={lang} applied={!!ai[studio.i]}
           onClose={()=>setStudio(null)}
@@ -458,6 +476,19 @@ function ProductRow({ store, shop, p, i, t, lang, onEdit, drag }){
 function ProductsView({ store, shop, t, lang, onAdd, onEdit }){
   const products = store.products(shop.id);
   const st = store.settings(shop.id);
+  const [scanAdd, setScanAdd] = React.useState(false);
+  // scan first: a known barcode opens that product, an unknown one starts a new product with the code filled in
+  const scanModal = scanAdd && (
+    <BarcodeScanModal t={t} title={t.bs_add_title} sub={t.bs_add_sub} demoNew
+      demoCodes={products.slice(0,6).map(p=>(p.variants[0]||{}).barcode).filter(Boolean)}
+      onClose={()=>setScanAdd(false)}
+      onCode={(c)=>{
+        const hit = store.findByBarcode(shop.id, c);
+        setScanAdd(false);
+        if(hit){ toast(fill(t.bs_found,{p:textFB(hit.p.name,lang)})); onEdit(hit.p); }
+        else onAdd({ barcode:c });
+      }}/>
+  );
   const [q, setQ] = React.useState("");
   const [cat, setCat] = React.useState("all");
   const [status, setStatus] = React.useState("all");
@@ -485,8 +516,13 @@ function ProductsView({ store, shop, t, lang, onAdd, onEdit }){
 
   if(products.length===0){
     return (
+      <>
       <EmptyState icon={I.bag} title={t.db_empty_t} body={t.db_empty_d}
-        cta={<button className="btn btn-accent" onClick={onAdd}>{I.plus({width:18,height:18})} {t.db_add}</button>}/>
+        cta={<div style={{display:"flex", gap:8, flexWrap:"wrap", justifyContent:"center"}}>
+          <button className="btn btn-accent" onClick={()=>onAdd()}>{I.plus({width:18,height:18})} {t.db_add}</button>
+          <button className="btn btn-soft" onClick={()=>setScanAdd(true)}>{I.barcode({width:18,height:18})} {t.bs_add_btn}</button></div>}/>
+      {scanModal}
+      </>
     );
   }
   return (
@@ -494,8 +530,10 @@ function ProductsView({ store, shop, t, lang, onAdd, onEdit }){
       <div className="db-sec-head">
         <div><h2>{t.db_products}</h2><div className="sub">{products.length} {t.sf_products} · {t.pr_reorder}</div></div>
         <div className="head-acts">
-          <button className="btn btn-accent" onClick={onAdd}>{I.plus({width:18,height:18})} {t.db_add}</button>
+          <button className="btn btn-soft" onClick={()=>setScanAdd(true)}>{I.barcode({width:18,height:18})} {t.bs_add_btn}</button>
+          <button className="btn btn-accent" onClick={()=>onAdd()}>{I.plus({width:18,height:18})} {t.db_add}</button>
         </div>
+        {scanModal}
       </div>
       <div className="inv-bar">
         <div className="inline-search grow">{I.search({width:17,height:17})}<input value={q} onChange={e=>setQ(e.target.value)} placeholder={t.sf_search}/></div>
